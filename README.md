@@ -68,30 +68,18 @@ Click any node to see:
 
 Mark nodes as done or dismissed directly in the viewer.
 
-## How auto-detection works
+## How it works with Claude Code
 
-ai-tree includes a Claude Code hook (`hooks/detect-options.js`) that parses AI responses for numbered or bulleted option lists and adds them as branches to the tree.
+`ai-tree enable` creates `.ai-tree/CLAUDE.md` — a set of instructions that Claude Code picks up automatically. When Claude presents multiple options, it updates `tree.json` in the background. No hooks or extra configuration needed.
 
-To wire it up, add to your Claude Code settings:
+Claude will:
+- Create branches when it presents numbered/bulleted options
+- Update status when you explore, dismiss, or complete a branch
+- Generate summaries when a branch is fully discussed
+- Respond to "mark X as done" / "mark X as red" commands
+- Track subagent delegations
 
-```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "AssistantMessage",
-        "command": "node /absolute/path/to/ai-tree/hooks/detect-options.js"
-      }
-    ]
-  }
-}
-```
-
-The hook:
-- Detects numbered lists (`1. ...`, `2. ...`) and bullet lists (`- ...`) with 3+ items
-- Only triggers when preamble contains phrases like "here are", "approaches", "strategies"
-- Adds detected options as child nodes under the currently active branch
-- Skips duplicates
+All tree updates happen silently — Claude won't mention them unless you ask.
 
 ## Data format
 
@@ -119,9 +107,17 @@ ai-tree/
 ├── bin/ai-tree.js          # CLI entry point
 ├── lib/tree.js             # Tree data operations
 ├── src/viewer.html         # Browser viewer (single-file HTML/CSS/JS)
-├── hooks/detect-options.js # Claude Code post-response hook
+├── hooks/detect-options.js # Optional: standalone hook for auto-detection
 └── example/.ai-tree/       # Demo data
     └── tree.json
+```
+
+When you run `ai-tree enable` in a project, it creates:
+```
+your-project/.ai-tree/
+├── tree.json               # The conversation tree data
+├── CLAUDE.md               # Instructions for Claude Code (auto-loaded)
+└── viewer.html             # Local viewer (generated on ai-tree open)
 ```
 
 ## Status
