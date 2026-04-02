@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+
+# Generated viewer files (built at runtime)
+example/.ai-tree/viewer.html
+example/.ai-tree/_viewer.html

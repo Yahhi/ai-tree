@@ -1,0 +1,13 @@
+{
+  "name": "ai-tree",
+  "version": "0.1.0",
+  "description": "Tree-structured AI conversation navigator for Claude Code",
+  "bin": {
+    "ai-tree": "./bin/ai-tree.js"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "node bin/ai-tree.js open"
+  },
+  "license": "MIT"
+}

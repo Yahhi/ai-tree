@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "projectName": "my-saas",
+  "createdAt": "2026-04-01T10:00:00Z",
+  "updatedAt": "2026-04-02T14:30:00Z",
+  "root": {
+    "id": "root",
+    "type": "question",
+    "content": "What are the best marketing strategies for my SaaS product?",
+    "summary": "Exploring marketing strategies for SaaS product launch",
+    "status": "exploring",
+    "createdAt": "2026-04-01T10:00:00Z",
+    "children": [
+      {
+        "id": "n-1",
+        "type": "option",
+        "content": "SEO content strategy — Build organic traffic through targeted content, programmatic pages, and comparison articles",
+        "summary": "SEO strategy with 3 pillars: programmatic pages, blog content, comparison pages",
+        "status": "done",
+        "createdAt": "2026-04-01T10:05:00Z",
+        "children": [
+          {
+            "id": "n-1-1",
+            "type": "option",
+            "content": "Programmatic pages for long-tail keywords",
+            "summary": "Template-based pages targeting [tool] + [use-case] patterns. ~200 pages estimated.",
+            "status": "done",
+            "createdAt": "2026-04-01T10:15:00Z",
+            "children": [],
+            "messages": [
+              {"role": "user", "content": "How would programmatic SEO work for our product?"},
+              {"role": "assistant", "content": "For your SaaS, I'd recommend creating template pages for each use-case + integration combo. Target patterns like '[Your Product] for [Industry]' and '[Your Product] + [Integration]'. This could generate ~200 pages with unique content pulled from your feature matrix."}
+            ]
+          },
+          {
+            "id": "n-1-2",
+            "type": "option",
+            "content": "Blog content targeting problem-aware queries",
+            "summary": "Content calendar with 12 problem-aware articles targeting mid-funnel queries",
+            "status": "exploring",
+            "createdAt": "2026-04-01T10:20:00Z",
+            "children": [],
+            "messages": [
+              {"role": "user", "content": "What blog topics should we prioritize?"},
+              {"role": "assistant", "content": "Focus on problem-aware queries where your product is the solution. Top 5 to start: 1) 'How to automate [pain point]', 2) 'Best tools for [workflow]', 3) '[Competitor] limitations and workarounds'..."}
+            ]
+          },
+          {
+            "id": "n-1-3",
+            "type": "option",
+            "content": "Comparison and alternative pages",
+            "summary": "Agent researching competitor comparison pages for structure and positioning",
+            "status": "agent-working",
+            "agentTask": "Research top 10 competitor comparison pages, extract common structure, and draft 3 comparison page outlines",
+            "createdAt": "2026-04-01T10:25:00Z",
+            "children": [],
+            "messages": [
+              {"role": "user", "content": "Research how competitors do comparison pages and draft outlines for us"},
+              {"role": "assistant", "content": "I'll research this now. Spinning up a research agent to analyze competitor comparison pages..."}
+            ]
+          }
+        ],
+        "messages": [
+          {"role": "user", "content": "Let's explore the SEO content strategy"},
+          {"role": "assistant", "content": "Great choice. For SEO, I see 3 pillars:\n1. Programmatic pages for long-tail keywords\n2. Blog content targeting problem-aware queries\n3. Comparison/alternative pages\n\nEach serves a different part of the funnel. Which would you like to dive into first?"}
+        ]
+      },
+      {
+        "id": "n-2",
+        "type": "option",
+        "content": "Paid acquisition — Google Ads, Meta retargeting, LinkedIn for B2B",
+        "summary": "Paid channels analysis. Google Ads recommended as starting point with $2k/mo test budget.",
+        "status": "done",
+        "createdAt": "2026-04-01T11:00:00Z",
+        "children": [
+          {
+            "id": "n-2-1",
+            "type": "action",
+            "content": "Set up Google Ads account and create first campaign",
+            "summary": "Action item: create Google Ads account, set up conversion tracking, launch search campaign",
+            "status": "pending",
+            "createdAt": "2026-04-01T11:15:00Z",
+            "children": [],
+            "messages": []
+          },
+          {
+            "id": "n-2-2",
+            "type": "action",
+            "content": "Create Meta retargeting audiences",
+            "summary": "Action item: install Meta pixel, create website visitor audiences, set up retargeting campaign",
+            "status": "pending",
+            "createdAt": "2026-04-01T11:15:00Z",
+            "children": [],
+            "messages": []
+          }
+        ],
+        "messages": [
+          {"role": "user", "content": "Tell me about paid acquisition options"},
+          {"role": "assistant", "content": "For B2B SaaS, I'd prioritize:\n1. Google Ads (search) — capture existing demand, $2k/mo test budget\n2. Meta retargeting — re-engage website visitors, low cost\n3. LinkedIn — expensive but precise B2B targeting\n\nStart with Google Ads search campaigns targeting high-intent keywords like 'best [category] tool'."}
+        ]
+      },
+      {
+        "id": "n-3",
+        "type": "option",
+        "content": "Referral program — Incentivize existing users to invite others",
+        "summary": "Dismissed — not relevant at current stage (too few users)",
+        "status": "dismissed",
+        "createdAt": "2026-04-01T10:05:00Z",
+        "children": [],
+        "messages": []
+      },
+      {
+        "id": "n-4",
+        "type": "option",
+        "content": "Community building — Discord/Slack community, user meetups, content series",
+        "summary": null,
+        "status": "untouched",
+        "createdAt": "2026-04-01T10:05:00Z",
+        "children": [],
+        "messages": []
+      },
+      {
+        "id": "n-5",
+        "type": "option",
+        "content": "Partnership and integration marketing — Co-marketing with complementary tools",
+        "summary": null,
+        "status": "untouched",
+        "createdAt": "2026-04-01T10:05:00Z",
+        "children": [],
+        "messages": []
+      }
+    ],
+    "messages": [
+      {"role": "user", "content": "What are the best marketing strategies for my SaaS product?"},
+      {"role": "assistant", "content": "Here are 5 approaches to consider:\n1. SEO content strategy\n2. Paid acquisition\n3. Referral program\n4. Community building\n5. Partnership/integration marketing\n\nEach has different time-to-impact and resource requirements. Which ones interest you most?"}
+    ]
+  }
+}
