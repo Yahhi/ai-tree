@@ -128,10 +128,23 @@ Do this silently. Read \`.ai-tree/CLAUDE.md\` for the node format.
     await writeFile(rootClaudeMd, existingClaudeMd + aiTreeBlock);
   }
 
+  // Add .ai-tree/ to .gitignore
+  const gitignorePath = join(cwd, ".gitignore");
+  let existingGitignore = "";
+  try {
+    existingGitignore = await readFile(gitignorePath, "utf-8");
+  } catch {}
+
+  if (!existingGitignore.includes(".ai-tree/")) {
+    const newline = existingGitignore.length > 0 && !existingGitignore.endsWith("\n") ? "\n" : "";
+    await writeFile(gitignorePath, existingGitignore + newline + "\n# ai-tree conversation data\n.ai-tree/\n");
+  }
+
   console.log(`${colors.green}ai-tree enabled!${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/tree.json${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/CLAUDE.md (format reference)${colors.reset}`);
   console.log(`${colors.dim}  Updated ./CLAUDE.md (tree tracking rule)${colors.reset}`);
+  console.log(`${colors.dim}  Updated .gitignore${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/viewer.html${colors.reset}`);
   console.log();
   console.log(`Run ${colors.cyan}ai-tree open${colors.reset} to view in browser.`);
