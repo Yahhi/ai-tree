@@ -70,7 +70,9 @@ Mark nodes as done or dismissed directly in the viewer.
 
 ## How it works with Claude Code
 
-`ai-tree enable` creates `.ai-tree/CLAUDE.md` — a set of instructions that Claude Code picks up automatically. When Claude presents multiple options, it updates `tree.json` in the background. No hooks or extra configuration needed.
+`ai-tree enable` does two things:
+1. Creates `.ai-tree/` with `tree.json` and a format reference in `.ai-tree/CLAUDE.md`
+2. **Appends a tracking rule to your project's root `CLAUDE.md`** — this is the key part. The root CLAUDE.md gets the most attention from Claude Code, so the instruction sticks.
 
 Claude will:
 - Create branches when it presents numbered/bulleted options
@@ -114,10 +116,12 @@ ai-tree/
 
 When you run `ai-tree enable` in a project, it creates:
 ```
-your-project/.ai-tree/
-├── tree.json               # The conversation tree data
-├── CLAUDE.md               # Instructions for Claude Code (auto-loaded)
-└── viewer.html             # Local viewer (generated on ai-tree open)
+your-project/
+├── CLAUDE.md               # Appends tree tracking rule (high visibility)
+└── .ai-tree/
+    ├── tree.json            # The conversation tree data
+    ├── CLAUDE.md            # Node format reference
+    └── viewer.html          # Local viewer (generated on ai-tree open)
 ```
 
 ## Status

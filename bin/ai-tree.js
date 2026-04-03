@@ -67,60 +67,71 @@ async function enable() {
   await writeFile(treePath, JSON.stringify(tree, null, 2));
   await copyFile(viewerSrc, viewerDest);
 
-  // Create CLAUDE.md with ai-tree instructions
-  const claudeMdPath = join(treeDir, "CLAUDE.md");
-  const claudeMd = `# ai-tree — conversation tree tracking
-
-This project has ai-tree enabled. You MUST maintain the conversation tree in \`.ai-tree/tree.json\`.
-
-## Rules
-
-1. **When you present multiple options** (numbered lists, bulleted choices, strategies, approaches — 3 or more items), update \`.ai-tree/tree.json\`:
-   - Read the current tree.json
-   - Add each option as a child node of the current active branch
-   - Use status "untouched" for new options
-
-2. **When the user picks an option to explore**, update that node's status to "exploring".
-
-3. **When a branch is fully discussed**, set its status to "done" and write a 1-2 sentence \`summary\`.
-
-4. **When the user dismisses an option** ("not relevant", "skip this", "mark as red"), set status to "dismissed".
-
-5. **When delegating to a subagent**, set status to "agent-working" and add an \`agentTask\` field.
-
-6. **When the user says "mark X as done/green"**, update the matching node status.
-
-7. **When the user asks to see the tree**, run \`ai-tree status\`.
-
-## Node format
+  // Keep detailed reference in .ai-tree/CLAUDE.md
+  const detailedClaudeMdPath = join(treeDir, "CLAUDE.md");
+  const detailedClaudeMd = `# ai-tree node format reference
 
 \`\`\`json
 {
   "id": "n-<8 random hex chars>",
   "type": "option | question | action",
   "content": "Full text of the option",
-  "summary": null,
+  "summary": "AI-generated 1-2 sentence summary (null until explored)",
   "status": "untouched | exploring | done | pending | agent-working | dismissed",
   "createdAt": "<ISO timestamp>",
   "children": [],
-  "messages": []
+  "messages": [{ "role": "user|assistant", "content": "..." }]
 }
 \`\`\`
 
-## Important
+Tree wrapper:
+\`\`\`json
+{
+  "version": 1,
+  "projectName": "...",
+  "createdAt": "...",
+  "updatedAt": "...",
+  "root": { <node> }
+}
+\`\`\`
 
-- The root node represents the main topic. Create it on the first substantive question if tree.json has \`"root": null\`.
-- Store key messages (user question + your response) in the \`messages\` array of the relevant node.
-- Generate node IDs with "n-" prefix + 8 random hex characters.
-- Always read tree.json before writing to avoid overwriting changes.
-- Keep the tree updated silently — don't mention tree updates to the user unless they ask.
+- Root node (\`"root"\`): create on first substantive question if null.
+- IDs: "n-" + 8 random hex chars.
+- Always read tree.json before writing.
+- Update \`updatedAt\` on every write.
+`;
+  await writeFile(detailedClaudeMdPath, detailedClaudeMd);
+
+  // Append short, forceful instruction to project root CLAUDE.md
+  const rootClaudeMd = join(cwd, "CLAUDE.md");
+  const aiTreeBlock = `
+## CRITICAL: ai-tree is active
+
+**After EVERY substantive response, update \`.ai-tree/tree.json\`.** This is not optional.
+
+- Present 3+ options/strategies/approaches → add each as a child node (status: "untouched")
+- User picks one to explore → set status to "exploring"
+- Branch fully discussed → set status to "done", write summary
+- User dismisses something → set status to "dismissed"
+- Delegating to subagent → set status to "agent-working"
+- User says "mark X as done/red" → update status
+
+Do this silently. Read \`.ai-tree/CLAUDE.md\` for the node format.
 `;
 
-  await writeFile(claudeMdPath, claudeMd);
+  let existingClaudeMd = "";
+  try {
+    existingClaudeMd = await readFile(rootClaudeMd, "utf-8");
+  } catch {}
+
+  if (!existingClaudeMd.includes("ai-tree is active")) {
+    await writeFile(rootClaudeMd, existingClaudeMd + aiTreeBlock);
+  }
 
   console.log(`${colors.green}ai-tree enabled!${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/tree.json${colors.reset}`);
-  console.log(`${colors.dim}  Created ${TREE_DIR}/CLAUDE.md${colors.reset}`);
+  console.log(`${colors.dim}  Created ${TREE_DIR}/CLAUDE.md (format reference)${colors.reset}`);
+  console.log(`${colors.dim}  Updated ./CLAUDE.md (tree tracking rule)${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/viewer.html${colors.reset}`);
   console.log();
   console.log(`Run ${colors.cyan}ai-tree open${colors.reset} to view in browser.`);
