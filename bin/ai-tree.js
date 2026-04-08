@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir, copyFile, access } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
+import { SessionWatcher } from "../lib/watcher.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TREE_DIR = ".ai-tree";
@@ -102,31 +103,19 @@ Tree wrapper:
 `;
   await writeFile(detailedClaudeMdPath, detailedClaudeMd);
 
-  // Append short, forceful instruction to project root CLAUDE.md
+  // Clean up any old CLAUDE.md ai-tree instructions
   const rootClaudeMd = join(cwd, "CLAUDE.md");
-  const aiTreeBlock = `
-## CRITICAL: ai-tree is active
-
-**After EVERY substantive response, update \`.ai-tree/tree.json\`.** This is not optional.
-
-- Present 3+ options/strategies/approaches → add each as a child node (status: "untouched")
-- User picks one to explore → set status to "exploring"
-- Branch fully discussed → set status to "done", write summary
-- User dismisses something → set status to "dismissed"
-- Delegating to subagent → set status to "agent-working"
-- User says "mark X as done/red" → update status
-
-Do this silently. Read \`.ai-tree/CLAUDE.md\` for the node format.
-`;
-
-  let existingClaudeMd = "";
   try {
-    existingClaudeMd = await readFile(rootClaudeMd, "utf-8");
+    let existingClaudeMd = await readFile(rootClaudeMd, "utf-8");
+    if (existingClaudeMd.includes("ai-tree is active")) {
+      // Remove the old ai-tree block
+      existingClaudeMd = existingClaudeMd.replace(
+        /\n## CRITICAL: ai-tree is active[\s\S]*?Read `\.ai-tree\/CLAUDE\.md` for the node format\.\n/,
+        "\n"
+      );
+      await writeFile(rootClaudeMd, existingClaudeMd.trim() + "\n");
+    }
   } catch {}
-
-  if (!existingClaudeMd.includes("ai-tree is active")) {
-    await writeFile(rootClaudeMd, existingClaudeMd + aiTreeBlock);
-  }
 
   // Add .ai-tree/ to .gitignore
   const gitignorePath = join(cwd, ".gitignore");
@@ -143,11 +132,13 @@ Do this silently. Read \`.ai-tree/CLAUDE.md\` for the node format.
   console.log(`${colors.green}ai-tree enabled!${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/tree.json${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/CLAUDE.md (format reference)${colors.reset}`);
-  console.log(`${colors.dim}  Updated ./CLAUDE.md (tree tracking rule)${colors.reset}`);
   console.log(`${colors.dim}  Updated .gitignore${colors.reset}`);
   console.log(`${colors.dim}  Created ${TREE_DIR}/viewer.html${colors.reset}`);
   console.log();
-  console.log(`Run ${colors.cyan}ai-tree open${colors.reset} to view in browser.`);
+  console.log(`${colors.bold}Next:${colors.reset}`);
+  console.log(`  1. Run ${colors.cyan}ai-tree watch${colors.reset} in a separate terminal`);
+  console.log(`  2. Use Claude Code as usual in another terminal`);
+  console.log(`  3. Run ${colors.cyan}ai-tree open${colors.reset} to view the tree in browser`);
 }
 
 async function open() {
@@ -292,27 +283,61 @@ function countStats(node) {
   return s;
 }
 
+async function watch() {
+  const treePath = join(cwd, TREE_DIR, TREE_FILE);
+
+  if (!await fileExists(treePath)) {
+    console.log(`${colors.red}No ai-tree found. Run ${colors.cyan}ai-tree enable${colors.red} first.${colors.reset}`);
+    process.exit(1);
+  }
+
+  console.log();
+  console.log(`${colors.bold}ai-tree watch${colors.reset}`);
+  console.log(`${colors.dim}${"─".repeat(40)}${colors.reset}`);
+
+  const watcher = new SessionWatcher(cwd, {
+    log: (msg) => console.log(msg),
+  });
+
+  process.on("SIGINT", () => {
+    watcher.stop();
+    console.log(`\n${colors.dim}Stopped.${colors.reset}`);
+    process.exit(0);
+  });
+
+  await watcher.start();
+}
+
 function help() {
   console.log(`
 ${colors.bold}ai-tree${colors.reset} — Tree-structured AI conversation navigator
 
 ${colors.bold}Commands:${colors.reset}
   ${colors.cyan}enable${colors.reset}    Initialize ai-tree in current directory
+  ${colors.cyan}watch${colors.reset}     Watch Claude Code session and build tree (run in 2nd terminal)
   ${colors.cyan}open${colors.reset}      Open tree viewer in browser
   ${colors.cyan}status${colors.reset}    Show tree summary in terminal
   ${colors.cyan}help${colors.reset}      Show this help
 
 ${colors.bold}How it works:${colors.reset}
   1. Run ${colors.cyan}ai-tree enable${colors.reset} in your project
-  2. Use Claude Code as usual — options are auto-detected
-  3. Run ${colors.cyan}ai-tree open${colors.reset} to see your exploration tree
-  4. Click any node to see details or continue from there
+  2. Run ${colors.cyan}ai-tree watch${colors.reset} in a separate terminal
+  3. Use Claude Code as usual in another terminal
+  4. The watcher detects options, selections, and topics automatically
+  5. Run ${colors.cyan}ai-tree open${colors.reset} to see the tree in browser
+
+${colors.bold}LLM mode:${colors.reset} (optional, for better analysis)
+  ${colors.dim}npm i @anthropic-ai/sdk${colors.reset}
+  ${colors.dim}export ANTHROPIC_API_KEY=sk-...${colors.reset}
+  Uses Haiku for summaries, selection detection, and topic completion.
+  Without it, falls back to regex-based detection.
 `);
 }
 
 // === Main ===
 switch (command) {
   case "enable": enable(); break;
+  case "watch": watch(); break;
   case "open": open(); break;
   case "status": status(); break;
   case "help": case "--help": case "-h": case undefined: help(); break;
